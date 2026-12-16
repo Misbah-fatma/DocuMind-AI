@@ -1,0 +1,19 @@
+{
+  "name": "documind-ai",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AI-powered document intelligence SaaS using RAG",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n api,web,ai -c blue,magenta,green \"npm --prefix server run dev\" \"npm --prefix client run dev\" \"npm run dev:ai\"",
+    "dev:api": "npm --prefix server run dev",
+    "dev:web": "npm --prefix client run dev",
+    "dev:ai": "cd ai-service && ./venv/bin/uvicorn app.main:app --reload --port 8000",
+    "test": "npm --prefix server test && npm --prefix client test && npm run test:ai",
+    "test:ai": "cd ai-service && ./venv/bin/python -m pytest -q",
+    "build": "npm --prefix client run build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

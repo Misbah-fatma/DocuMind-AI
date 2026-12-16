@@ -1,0 +1,19 @@
+# Local MongoDB with Atlas Vector Search support.
+# `mongodb-atlas-local` runs the same $vectorSearch engine as MongoDB Atlas,
+# so you can develop with VECTOR_SEARCH_MODE=atlas without a cloud cluster.
+#
+#   docker compose up -d
+#   MONGO_URI=mongodb://localhost:27017/documind?directConnection=true
+services:
+  mongodb:
+    image: mongodb/mongodb-atlas-local:latest
+    container_name: documind-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - documind-mongo-data:/data/db
+      - documind-mongo-config:/data/configdb
+
+volumes:
+  documind-mongo-data:
+  documind-mongo-config:

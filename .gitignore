@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Builds
+dist/
+build/
+coverage/
+
+# Environment files — never commit secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded files (local storage driver)
+server/uploads/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.log
+.test-uploads/

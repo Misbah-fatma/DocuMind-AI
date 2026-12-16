@@ -1,0 +1,67 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Deploys the React client, the Express API and the FastAPI AI service.
+services:
+  - type: web
+    name: documind-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false # the client's URL, e.g. https://documind-web.onrender.com
+      - key: AI_SERVICE_URL
+        sync: false # e.g. https://documind-ai.onrender.com
+      - key: AI_SERVICE_KEY
+        sync: false # same value as on documind-ai
+      - key: COOKIE_SAMESITE
+        value: lax # the client proxies /api through its own domain, so the cookie is first-party
+      - key: STORAGE_DRIVER
+        value: cloudinary # Render's filesystem is ephemeral
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+
+  - type: web
+    name: documind-ai
+    runtime: docker
+    rootDir: ai-service
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    # The local embedding model needs ~1 GB RAM; the free tier is usually too small.
+    plan: standard
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: AI_SERVICE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: VECTOR_SEARCH_MODE
+        value: atlas
+
+  - type: web
+    name: documind-web
+    runtime: static
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # Proxy the API through this domain so the auth cookie stays first-party.
+      # Change the host if Render gives documind-api a different URL.
+      - type: rewrite
+        source: /api/*
+        destination: https://documind-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
