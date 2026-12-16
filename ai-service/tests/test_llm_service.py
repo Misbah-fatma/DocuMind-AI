@@ -42,6 +42,13 @@ def test_filter_relevant_drops_irrelevant_chunks():
     assert [r.score for r in kept] == [0.82, 0.78]
 
 
+def test_filter_relevant_falls_back_to_best_chunks():
+    results = [chunk(score=0.5), chunk(score=0.52), chunk(score=0.4)]
+    assert filter_relevant(results, min_score=0.55, margin=0.12) == []
+    kept = filter_relevant(results, min_score=0.55, margin=0.12, fallback=2)
+    assert [r.score for r in kept] == [0.52, 0.5]
+
+
 def _fake_client(response=None, error=None):
     calls = []
 

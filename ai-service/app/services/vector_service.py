@@ -163,13 +163,21 @@ def _local_search(query_vector: list[float], scope: dict, limit: int) -> list[Re
     return [_to_result(docs[i], scores[i]) for i in top]
 
 
-def filter_relevant(results: list[RetrievedChunk], min_score: float, margin: float) -> list[RetrievedChunk]:
-    """Drop chunks below an absolute threshold, and those far below the best match."""
+def filter_relevant(
+    results: list[RetrievedChunk], min_score: float, margin: float, fallback: int = 0
+) -> list[RetrievedChunk]:
+    """Drop chunks below an absolute threshold, and those far below the best match.
+
+    Questions about a document as a whole ("what is this about?") rarely match any one
+    chunk closely, so when nothing passes, keep the `fallback` best chunks and let the
+    LLM decide whether they answer the question.
+    """
     if not results:
         return []
     best = max(r.score for r in results)
     floor = max(min_score, best - margin)
-    return [r for r in results if r.score >= floor]
+    kept = [r for r in results if r.score >= floor]
+    return kept or sorted(results, key=lambda r: r.score, reverse=True)[:fallback]
 
 
 def search(query_vector: list[float], workspace_id: str, document_ids: list[str]) -> list[RetrievedChunk]:
@@ -187,4 +195,6 @@ def search(query_vector: list[float], workspace_id: str, document_ids: list[str]
     if results is None:
         results = _local_search(query_vector, scope, settings.top_k)
 
-    return filter_relevant(results, settings.min_relevance_score, settings.relative_score_margin)
+    return filter_relevant(
+        results, settings.min_relevance_score, settings.relative_score_margin, settings.fallback_chunks
+    )

@@ -35,8 +35,10 @@ async function request(path, { method = 'POST', body, json, timeoutMs = 60_000 }
     throw new AiServiceError(`AI service ${reason}`, 503);
   }
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new AiServiceError(describeDetail(data.detail, res.status), res.status);
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new AiServiceError(describeDetail(data?.detail, res.status), res.status);
+  // A 200 that isn't JSON means AI_SERVICE_URL points somewhere else (e.g. the static site).
+  if (data === null) throw new AiServiceError('AI service returned an unexpected response; check AI_SERVICE_URL', 502);
   return data;
 }
 

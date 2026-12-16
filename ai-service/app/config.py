@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     min_relevance_score: float = 0.55
     # Drop chunks scoring far below the best match (filters irrelevant tail results).
     relative_score_margin: float = 0.12
+    # Chunks sent to the LLM when none pass the threshold (0 = answer "not found" without the LLM).
+    fallback_chunks: int = 3
 
     max_file_size_mb: int = 50
     max_pages: int = 2000
