@@ -20,13 +20,13 @@ export function createApp() {
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapiSpec, { customSiteTitle: 'DocuMind AI API' }));
   app.get('/api/openapi.json', (_req, res) => res.json(openapiSpec));
 
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
+  // CLIENT_URL=* allows every origin; otherwise only the listed client URLs (plus requests with no Origin header).
+  const allowAllOrigins = config.clientUrls.includes('*');
+  app.use(helmet({ crossOriginResourcePolicy: { policy: allowAllOrigins ? 'cross-origin' : 'same-site' } }));
   app.use(
     cors({
       origin(origin, cb) {
-        // Allow same-origin / server-to-server requests (no Origin header) and configured client URLs.
-        if (!origin || config.clientUrls.includes(origin)) return cb(null, true);
-        cb(null, false);
+        cb(null, allowAllOrigins || !origin || config.clientUrls.includes(origin));
       },
       credentials: true,
     }),
